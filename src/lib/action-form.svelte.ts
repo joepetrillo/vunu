@@ -15,7 +15,7 @@ interface Options {
 }
 
 /**
- * The save state of one `use:enhance` form whose action takes an action ID.
+ * The save state of one `enhance`d form whose action takes an action ID.
  *
  * The ID rule (spec section 4): the browser keeps an action's ID until the
  * server answers, so trying again after a dropped connection resends it and
@@ -37,7 +37,7 @@ export class ActionForm {
     this.#options = options;
   }
 
-  // An arrow function, so `this` still works when `use:enhance` calls it.
+  // An arrow function, so `this` still works when `enhance` calls it.
   submit: SubmitFunction = ({ formData, cancel }) => {
     // Questions ("Leave this group?") are asked before submitting, in a
     // ConfirmDialog; by the time the form submits, the answer was yes.

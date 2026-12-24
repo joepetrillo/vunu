@@ -89,9 +89,9 @@
 
 <Field.Set>
   <Field.Legend variant="label">Age rating</Field.Legend>
-  <Field.Description
-    >Pick any; none means all. R includes NC-17.</Field.Description
-  >
+  <Field.Description>
+    Pick any; none means all. R includes NC-17.
+  </Field.Description>
   <div class="flex flex-wrap gap-2">
     {#each RATINGS as rating (rating)}
       <label class={CHIP}>
@@ -118,9 +118,7 @@
   >
     <option value="">Any length</option>
     {#each RUNTIME_CHOICES as minutes (minutes)}
-      <option value={String(minutes)}>
-        Up to {formatRuntime(minutes)}
-      </option>
+      <option value={String(minutes)}>Up to {formatRuntime(minutes)}</option>
     {/each}
   </NativeSelect>
 </Field.Field>

@@ -16,13 +16,17 @@
   const unwatched = new ActionForm({ scope: () => data.group.id });
 </script>
 
-<svelte:head><title>Watched · {data.group.name} · Vunu</title></svelte:head>
+<svelte:head>
+  <title>Watched · {data.group.name} · Vunu</title>
+</svelte:head>
 
 <Page
   title="Watched"
-  description={data.watched.length === 0
-    ? "Nothing yet. After movie night, open the match's menu and pick We watched this."
-    : "Movies this group marked as watched. They won't come up again unless you remove them."}
+  description={
+    data.watched.length === 0
+      ? "Nothing yet. After movie night, open the match's menu and pick We watched this."
+      : "Movies this group marked as watched. They won't come up again unless you remove them."
+  }
   back={{
     href: resolve("/groups/[groupId]", { groupId: data.group.id }),
     label: data.group.name,
@@ -56,7 +60,7 @@
               <form
                 method="POST"
                 action="?/unwatched"
-                use:enhance={unwatched.submit}
+                {@attach enhance(unwatched.submit)}
               >
                 <input type="hidden" name="movieId" value={movie.id} />
                 <!-- Like the seen list's button: the label starts with the

@@ -17,10 +17,12 @@
   const create = new ActionForm({ newIds: ["groupId"] });
 </script>
 
-<svelte:head><title>New group · Vunu</title></svelte:head>
+<svelte:head>
+  <title>New group · Vunu</title>
+</svelte:head>
 
 <Page title="New group" back={{ href: resolve("/"), label: "Home" }}>
-  <form method="POST" use:enhance={create.submit}>
+  <form method="POST" {@attach enhance(create.submit)}>
     <Field.Group>
       <Field.Field>
         <Field.Label for="group-name">Group name</Field.Label>
@@ -34,9 +36,9 @@
         />
       </Field.Field>
       <Field.Field>
-        <Field.Label for="nickname"
-          >What should this group call you?</Field.Label
-        >
+        <Field.Label for="nickname">
+          What should this group call you?
+        </Field.Label>
         <Input
           id="nickname"
           name="nickname"

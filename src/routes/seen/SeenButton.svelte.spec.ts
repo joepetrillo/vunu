@@ -12,8 +12,9 @@ const enhancement = vi.hoisted<{ submit: SubmitFunction | undefined }>(() => ({
 // Capture the framework callback so refresh/navigation rejection can be
 // injected; the component and its rendered disabled/error states are real.
 vi.mock("$app/forms", () => ({
-  enhance: (_form: HTMLFormElement, submit: SubmitFunction) => {
+  enhance: (submit: SubmitFunction) => {
     enhancement.submit = submit;
+    return vi.fn();
   },
 }));
 vi.mock("$app/state", () => ({

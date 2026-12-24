@@ -28,7 +28,9 @@
   let confirmingRemove = $state(false);
 </script>
 
-<svelte:head><title>Members · {group.name} · Vunu</title></svelte:head>
+<svelte:head>
+  <title>Members · {group.name} · Vunu</title>
+</svelte:head>
 
 <Page
   title="Members"
@@ -94,7 +96,7 @@
       bind:this={removeForm}
       method="POST"
       action="?/removeMember"
-      use:enhance={remove.submit}
+      {@attach enhance(remove.submit)}
     >
       <input type="hidden" name="memberId" value={removing?.userId ?? ""} />
     </form>

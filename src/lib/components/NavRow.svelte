@@ -36,15 +36,15 @@
                spaces wrap instead of pushing the row wider. -->
           <Item.Title class="wrap-anywhere">{title}</Item.Title>
           {#if description}
-            <Item.Description class="wrap-anywhere"
-              >{description}</Item.Description
-            >
+            <Item.Description class="wrap-anywhere">
+              {description}
+            </Item.Description>
           {/if}
         </Item.Content>
         {#if count !== undefined}
-          <Badge variant="secondary" class="shrink-0 tabular-nums"
-            >{formatCount(count)}</Badge
-          >
+          <Badge variant="secondary" class="shrink-0 tabular-nums">
+            {formatCount(count)}
+          </Badge>
         {/if}
         <ChevronRightIcon
           class="size-5 shrink-0 text-muted-foreground"

@@ -15,7 +15,9 @@
   let deckHref = $derived(resolve("/groups/[groupId]/find", groupId));
 </script>
 
-<svelte:head><title>In the mood for · Vunu</title></svelte:head>
+<svelte:head>
+  <title>In the mood for · Vunu</title>
+</svelte:head>
 
 <!-- The first step of Find a movie, so the deck never starts by accident
      with everything. Changed later from the deck's mood bar. -->

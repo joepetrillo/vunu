@@ -41,7 +41,7 @@ export function createAuth({
   return betterAuth({
     secret,
     appName: "Vunu",
-    // Better Auth 1.7.7 disables origin checks under NODE_ENV=test by default.
+    // Better Auth 1.7 disables origin checks under NODE_ENV=test by default.
     // Keep the real protection enabled in every environment, including tests.
     advanced: { disableOriginCheck: false, disableCSRFCheck: false },
     // Better Auth builds URLs and checks request origins from the request's host,
@@ -61,7 +61,7 @@ export function createAuth({
       provider: "pg",
       usePlural: true,
       // node-postgres supports interactive transactions. Enable the adapter's
-      // multi-statement transaction boundary, which defaults to false in 1.7.7.
+      // multi-statement transaction boundary, which defaults to false in 1.7.
       transaction: true,
     }),
     rateLimit: {
@@ -113,7 +113,7 @@ export function createAuth({
     plugins: [
       emailOTP({
         // Encryption keeps active codes out of DB dumps while allowing reuse.
-        // Hashing would force rotation on every resend in Better Auth 1.7.7.
+        // Hashing would force rotation on every resend in Better Auth 1.7.
         storeOTP: "encrypted",
         // Asking again re-sends the pending code (with a fresh 5 minutes) instead
         // of replacing it, so whichever email arrives first has a working code.

@@ -79,7 +79,7 @@ Stop/remove the example database with `docker stop vunu-test-db`. Never assign a
 | Test fixtures and isolated configuration | `src/lib/server/testing/`; colocated `*.spec.ts` and `*.e2e.ts` |
 | Build/runtime/environment | `vite.config.ts`, `src/env.ts`, `vercel.json`, `.github/workflows/ci.yml` |
 
-Svelte's `$state` and `$derived` update component state and computed values without a React dependency array. `+page.server.ts` supplies authenticated page data and form actions; `use:enhance` submits forms and refreshes that server data. The signed-in user comes from each server request, rather than a separate client auth store. Better Auth's browser client calls `/api/auth/*` so its HTTP rate limits and origin checks run.
+Svelte's `$state` and `$derived` update component state and computed values without a React dependency array. `+page.server.ts` supplies authenticated page data and form actions; `{@attach enhance(...)}` submits forms and refreshes that server data. The signed-in user comes from each server request, rather than a separate client auth store. Better Auth's browser client calls `/api/auth/*` so its HTTP rate limits and origin checks run.
 
 ## Commands
 

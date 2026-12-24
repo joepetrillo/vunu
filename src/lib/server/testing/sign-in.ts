@@ -17,7 +17,7 @@ import { visit } from "./visit.ts";
 
 /**
  * Reads the code the server just created for `email`. Coupled to Better
- * Auth 1.7.7's storage format (identifier "sign-in-otp-<email>", value
+ * Auth 1.7's storage format (identifier "sign-in-otp-<email>", value
  * "<encrypted-code>:<attempts>", with newest created_at winning). Only the
  * isolated browser server uses TEST_AUTH_SECRET; never read live OTPs here.
  */

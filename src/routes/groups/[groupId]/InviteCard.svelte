@@ -87,7 +87,7 @@
         class="flex flex-col"
         method="POST"
         action={resetAction}
-        use:enhance={reset.submit}
+        {@attach enhance(reset.submit)}
       >
         <!-- Asks first; the dialog's Reset invite submits this form. -->
         <Button

@@ -4,8 +4,8 @@ import { page, userEvent } from "vitest/browser";
 
 import JoinCodeForm from "./JoinCodeForm.svelte";
 
-// `use:enhance` needs a SvelteKit app around it; typing doesn't.
-vi.mock("$app/forms", () => ({ enhance: () => ({}) }));
+// `enhance` needs a SvelteKit app around it; typing doesn't.
+vi.mock("$app/forms", () => ({ enhance: () => vi.fn() }));
 
 // Filling the last box submits the form. Count submits instead of letting
 // them reload the test page.

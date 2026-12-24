@@ -51,7 +51,7 @@
 <form
   method="POST"
   {action}
-  use:enhance={submit}
+  {@attach enhance(submit)}
   class="flex shrink-0 flex-col items-end gap-1"
 >
   <input type="hidden" name="movieId" value={movieId} />

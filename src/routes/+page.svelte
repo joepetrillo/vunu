@@ -59,7 +59,9 @@
   }
 </script>
 
-<svelte:head><title>Vunu</title></svelte:head>
+<svelte:head>
+  <title>Vunu</title>
+</svelte:head>
 
 <Page title="Vunu" description="Find movies nobody in your group has seen.">
   <section aria-labelledby="groups-heading">
@@ -119,9 +121,9 @@
             </Item.Media>
             <Item.Content class="min-w-0">
               <Item.Title>Signed in</Item.Title>
-              <Item.Description class="line-clamp-none wrap-anywhere"
-                >{data.user.email}</Item.Description
-              >
+              <Item.Description class="line-clamp-none wrap-anywhere">
+                {data.user.email}
+              </Item.Description>
             </Item.Content>
             <Item.Actions>
               <Button
