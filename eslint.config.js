@@ -51,25 +51,17 @@ function writePathBlocks() {
     {
       files: ["src/**/*.ts", "src/**/*.svelte", "scripts/**/*.ts"],
       ignores: [
-        ...writePaths.flatMap(({ owner }) => (owner === null ? [] : [owner])),
+        ...writePaths.map(({ owner }) => owner),
         "src/**/*.spec.ts",
         "src/**/*.e2e.ts",
         "src/lib/server/testing/**",
       ],
       rules: restrict(writePaths),
     },
-    ...writePaths.flatMap(({ owner }) =>
-      owner === null
-        ? []
-        : [
-            {
-              files: [owner],
-              rules: restrict(
-                writePaths.filter((path) => path.owner !== owner)
-              ),
-            },
-          ]
-    ),
+    ...writePaths.map(({ owner }) => ({
+      files: [owner],
+      rules: restrict(writePaths.filter((path) => path.owner !== owner)),
+    })),
   ];
 }
 
