@@ -6,7 +6,7 @@ import { ActionForm } from "./action-form.svelte.ts";
 type SubmitInput = Parameters<SubmitFunction>[0];
 type Callback = Exclude<Awaited<ReturnType<SubmitFunction>>, void>;
 
-// Submits `fields` the way `use:enhance` would and returns what was sent,
+// Submits `fields` the way `enhance` would and returns what was sent,
 // plus a function that delivers the server's answer.
 function submit(form: ActionForm, fields: Record<string, string>) {
   const formData = new FormData();

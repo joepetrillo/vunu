@@ -330,7 +330,7 @@ export class Deck {
 }
 
 /**
- * Posts to one of this page's form actions, the way `use:enhance` does, and
+ * Posts to one of this page's form actions, the way `enhance` does, and
  * reads Kit's reply. Null when the request never got an answer (offline,
  * dropped connection, an unreadable reply).
  */

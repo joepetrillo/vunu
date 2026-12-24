@@ -118,13 +118,15 @@
   }
 </script>
 
-<svelte:head><title>Sign in · Vunu</title></svelte:head>
+<svelte:head>
+  <title>Sign in · Vunu</title>
+</svelte:head>
 
 <Page
   title="Sign in to Vunu"
-  description={step === "email"
-    ? "We'll email you a code. No password needed."
-    : undefined}
+  description={
+    step === "email" ? "We'll email you a code. No password needed." : undefined
+  }
 >
   {#if step === "email"}
     <!-- Before hydration, POST keeps sensitive fields out of URLs/logs. -->
@@ -187,8 +189,8 @@
         disabled={pending !== null}
         onclick={resendCode}
       >
-        {pending === "send" ? "sending…" : "send it again"}</Button
-      >.
+        {pending === "send" ? "sending…" : "send it again"}
+      </Button>.
     </p>
     {#if resent}
       <p class="mt-2 text-sm" role="status">

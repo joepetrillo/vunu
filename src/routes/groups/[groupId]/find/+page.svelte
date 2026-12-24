@@ -150,7 +150,9 @@
   });
 </script>
 
-<svelte:head><title>Find a movie · Vunu</title></svelte:head>
+<svelte:head>
+  <title>Find a movie · Vunu</title>
+</svelte:head>
 
 <!-- A full-screen layout (not Page): the card takes whatever height the
        header and buttons leave. dvh follows Safari's toolbar as it hides.
@@ -264,7 +266,7 @@
         in:fade={{ duration: FADE_MS }}
       >
         {#each deck.cards.slice(0, 2).reverse() as card (card.id)}
-          {@const isTop = card.id === deck.card.id}
+          {const isTop = $derived(card.id === deck.card.id)}
           <!-- Tailwind 4's translate-* and scale-* set the translate and
                scale properties, so those are what moving up transitions.
                The card is a control, not content: no text selection or
@@ -362,10 +364,12 @@
         onclick={() => {
           void deck.undo();
         }}
-        disabled={!deck.canUndo ||
+        disabled={
+          !deck.canUndo ||
           deck.undoing ||
           deck.error !== null ||
-          deck.refused !== null}
+          deck.refused !== null
+        }
       >
         <Undo2Icon data-icon="inline-start" />
         Undo

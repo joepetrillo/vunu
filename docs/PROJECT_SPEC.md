@@ -237,6 +237,7 @@ Live at [vunu.app](https://vunu.app): email-code sign-in, the seen list, groups 
 
 - A local disposable Postgres for this Mac, and safe Development reset tooling (empty the `vercel-dev` branch's `public` and `drizzle` schemas, then `db:migrate` and `catalog:sync`). Avoid Neon's "reset from parent", which copies Production's rows.
 - Bun pinning (CI and local).
+- TypeScript 7: typescript-eslint 8 supports TypeScript below 6.1 only. Upgrade once it supports 7 (Kit and svelte-check already do).
 - Account deletion: it must hand group ownership on (today a cascade would remove memberships without promoting anyone).
 - Retention for `sign_in_code_limits`, `invite_lookup_limits`, `actions`, and expired `not_seen_movies` rows (kept out of the sync, section 2; revisit after launch). Better Auth already prunes `rate_limits`.
 - Broader browser and accessibility coverage (tests run in Chromium only).
@@ -258,6 +259,7 @@ Live at [vunu.app](https://vunu.app): email-code sign-in, the seen list, groups 
 - **Deck filters and a fresh slate — 2026-10-19 ([PR #12](https://github.com/joepetrillo/vunu/pull/12)).** Animation and age rating; "In the mood for" first, and as a sheet on the deck. A one-time migration (`fresh_slate`) deleted every Not seen and every Watched list, keeping seen lists, groups, and members (owner's call: only family and friends used it). The answer log stays, so a retry sent during the deploy is still recognized; its answers are marked undone, so seen entries from earlier deck answers can't be undone from the deck.
 - **Polish — 2026-10-20 ([PR #14](https://github.com/joepetrillo/vunu/pull/14)–[#16](https://github.com/joepetrillo/vunu/pull/16)).** Lucide icons and the scroll decision (section 6), our own `CodeInput` replacing shadcn's input-otp (AGENTS.md), and e2e tests that wait for the app to start before tapping.
 - **Motion and mobile pass — 2026-10-21.** An audit with the animation, gesture, mobile, worst-case, and Svelte skills, then: the deck's motion fixed (the card behind used to fly off when a refresh replaced it) and Undo's return, swiping the card (section 1), sheets from their edge, press feedback on buttons and list rows, the deck's page no longer bouncing or pulling to refresh, no long-press menus on the card or rows, 16px inputs on every screen size, `SeenButton` on `ActionForm`, and reduced-motion variants for all of it (section 6, Motion). Landscape phones still squeeze the deck's card; left for later. The same PR moved Drizzle to rc.5 (drizzle-orm and drizzle-kit together): a failed `BEGIN` now releases its pool connection (the leak the audit flagged), and drizzle-kit's new snapshot format came from `drizzle-kit up`, which rewrote only the `snapshot.json` files, not the migrations' SQL.
+- **Dependency upgrade — 2026-12-24.** Every package to its latest release except TypeScript (Deferred work) and `@types/node` (follows Node 24). Kit 3.7 and Svelte 5.63 deprecate `use:enhance` and `{@const}`, so forms use `{@attach enhance(...)}` and template constants use `{const x = $derived(...)}`. Drizzle rc.6 needed `drizzle-kit up`, which again rewrote only the `snapshot.json` files.
 
 ### Gotchas
 
@@ -269,7 +271,7 @@ Live at [vunu.app](https://vunu.app): email-code sign-in, the seen list, groups 
 - Svelte transitions run as Web Animations, so a CSS `prefers-reduced-motion` rule doesn't reach them; they check `prefersReducedMotion` from `svelte/motion`.
 - Chrome adds a space around visually hidden (`sr-only`) text when naming a button ("Seen it : Inception"), so row buttons use `aria-label`.
 - E2E sign-in decrypts the pending code from `verifications` using Better Auth 1.7's identifier and encryption format; recheck it after Better Auth upgrades.
-- The build warns about optional modules (`pg-native`, `cloudflare:sockets`, `bufferutil`, …). Harmless: Vercel's Node runtime never loads them.
+- The build warns about an optional module (`cloudflare:sockets`, from `pg`). Harmless: Vercel's Node runtime never loads it.
 
 ## 8. Linting and formatting decision
 

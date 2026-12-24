@@ -53,7 +53,9 @@
   }
 </script>
 
-<svelte:head><title>Seen movies · Vunu</title></svelte:head>
+<svelte:head>
+  <title>Seen movies · Vunu</title>
+</svelte:head>
 
 <Page
   title="Seen movies"
@@ -146,9 +148,9 @@
               />
             </Item.Media>
             <Item.Content class="min-w-0">
-              <Item.Title class="line-clamp-2" title={movie.title}
-                >{movie.title}</Item.Title
-              >
+              <Item.Title class="line-clamp-2" title={movie.title}>
+                {movie.title}
+              </Item.Title>
               <Item.Description>
                 {joinDetails([
                   movie.year === null ? "Year unknown" : String(movie.year),
@@ -184,8 +186,10 @@
       Nothing here yet. Find movies you've seen in
       <a
         class="font-medium text-foreground underline underline-offset-4"
-        href={searchHref({ scope: "all" })}>All movies</a
-      >.
+        href={searchHref({ scope: "all" })}
+      >
+        All movies
+      </a>.
     </p>
   {:else}
     <p class="mt-8 text-muted-foreground">The catalog is empty.</p>

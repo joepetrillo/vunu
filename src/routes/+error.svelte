@@ -11,14 +11,18 @@
   let title = $derived(notFound ? "Not found" : "Something went wrong");
 </script>
 
-<svelte:head><title>{title} · Vunu</title></svelte:head>
+<svelte:head>
+  <title>{title} · Vunu</title>
+</svelte:head>
 
 <!-- Shown in place of any page whose load fails, inside the root layout. -->
 <Page
   {title}
-  description={notFound
-    ? "This page doesn't exist, or you don't have access to it."
-    : "Vunu couldn't load this page. Try again in a moment."}
+  description={
+    notFound
+      ? "This page doesn't exist, or you don't have access to it."
+      : "Vunu couldn't load this page. Try again in a moment."
+  }
   back={{ href: resolve("/"), label: "Home" }}
 >
   {#if !notFound}

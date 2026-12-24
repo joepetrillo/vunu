@@ -18,8 +18,9 @@
 </script>
 
 <svelte:head>
-  <title>{data.found ? `Join ${data.group.name}` : "Join a group"} · Vunu</title
-  >
+  <title>
+    {data.found ? `Join ${data.group.name}` : "Join a group"} · Vunu
+  </title>
 </svelte:head>
 
 {#if data.found}
@@ -27,7 +28,7 @@
     title="Join {data.group.name}?"
     back={{ href: resolve("/"), label: "Home" }}
   >
-    <form method="POST" action="?/join" use:enhance={join.submit}>
+    <form method="POST" action="?/join" {@attach enhance(join.submit)}>
       <input type="hidden" name="groupId" value={data.group.id} />
       <Field.Group>
         <Field.Field>

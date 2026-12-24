@@ -42,7 +42,9 @@
   );
 </script>
 
-<svelte:head><title>Settings · {group.name} · Vunu</title></svelte:head>
+<svelte:head>
+  <title>Settings · {group.name} · Vunu</title>
+</svelte:head>
 
 <Page
   title="Settings"
@@ -52,7 +54,7 @@
   }}
 >
   <Field.Group>
-    <form method="POST" action="?/nickname" use:enhance={nickname.submit}>
+    <form method="POST" action="?/nickname" {@attach enhance(nickname.submit)}>
       <Field.Field>
         <Field.Label for="nickname">Your name in this group</Field.Label>
         <!-- The button drops below once large text leaves the field too
@@ -78,7 +80,7 @@
     </form>
 
     {#if isOwner}
-      <form method="POST" action="?/rename" use:enhance={rename.submit}>
+      <form method="POST" action="?/rename" {@attach enhance(rename.submit)}>
         <Field.Field>
           <Field.Label for="group-name">Group name</Field.Label>
           <div class="flex flex-wrap gap-3">
@@ -112,8 +114,8 @@
       {#if nextOwner === undefined}
         You're the only one here, so leaving deletes the group.
       {:else if isOwner}
-        If you leave, {nextOwner.nickname} becomes the owner. Deleting removes the
-        group for everyone.
+        If you leave, {nextOwner.nickname} becomes the owner. Deleting removes
+        the group for everyone.
       {:else}
         You can rejoin later with an invite.
       {/if}
@@ -123,7 +125,7 @@
         bind:this={leaveForm}
         method="POST"
         action="?/leave"
-        use:enhance={leave.submit}
+        {@attach enhance(leave.submit)}
       >
         <Button
           variant="outline"
@@ -138,7 +140,7 @@
           bind:this={deleteForm}
           method="POST"
           action="?/delete"
-          use:enhance={deletion.submit}
+          {@attach enhance(deletion.submit)}
         >
           <Button
             variant="destructive"

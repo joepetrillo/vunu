@@ -9,7 +9,9 @@
   let { form }: PageProps = $props();
 </script>
 
-<svelte:head><title>Join a group · Vunu</title></svelte:head>
+<svelte:head>
+  <title>Join a group · Vunu</title>
+</svelte:head>
 
 <!-- A dead invite link (join/[code]) shows this same screen with its error. -->
 <Page

@@ -42,7 +42,9 @@
   }
 </script>
 
-<svelte:head><title>Matches · {data.group.name} · Vunu</title></svelte:head>
+<svelte:head>
+  <title>Matches · {data.group.name} · Vunu</title>
+</svelte:head>
 
 <!-- The row's menu. Its items are submit buttons for forms that live in the
      row (the `form` attribute), because the menu itself is drawn elsewhere
@@ -52,7 +54,7 @@
     id={`watched-${String(movie.id)}`}
     method="POST"
     action="?/watched"
-    use:enhance={watched.submit}
+    {@attach enhance(watched.submit)}
   >
     <input type="hidden" name="movieId" value={movie.id} />
   </form>
@@ -60,7 +62,7 @@
     id={`seen-${String(movie.id)}`}
     method="POST"
     action="?/seen"
-    use:enhance={correction.submit}
+    {@attach enhance(correction.submit)}
   >
     <input type="hidden" name="movieId" value={movie.id} />
   </form>
@@ -98,9 +100,11 @@
 
 <Page
   title="Matches"
-  description={data.matches.length === 0
-    ? "A movie everyone here says Not seen to shows up here."
-    : "Nobody here has seen these. Pick one together."}
+  description={
+    data.matches.length === 0
+      ? "A movie everyone here says Not seen to shows up here."
+      : "Nobody here has seen these. Pick one together."
+  }
   back={{
     href: resolve("/groups/[groupId]", groupId),
     label: data.group.name,
@@ -121,9 +125,11 @@
 
   {#if data.matches.length > 0}
     <section
-      aria-label={data.matches.length === 1
-        ? "1 match"
-        : `${formatCount(data.matches.length)} matches`}
+      aria-label={
+        data.matches.length === 1
+          ? "1 match"
+          : `${formatCount(data.matches.length)} matches`
+      }
     >
       <MatchList matches={data.matches} actions={rowMenu} />
     </section>
@@ -148,9 +154,7 @@
               </Item.Media>
               <Item.Content class="min-w-0">
                 <Item.Title class="line-clamp-2">{row.movie.title}</Item.Title>
-                <Item.Description>
-                  Waiting on {waitingOn(row)}
-                </Item.Description>
+                <Item.Description>Waiting on {waitingOn(row)}</Item.Description>
               </Item.Content>
             </Item.Root>
           </li>

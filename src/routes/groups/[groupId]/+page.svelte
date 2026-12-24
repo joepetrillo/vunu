@@ -17,7 +17,9 @@
   let alone = $derived(group.members.length === 1);
 </script>
 
-<svelte:head><title>{group.name} · Vunu</title></svelte:head>
+<svelte:head>
+  <title>{group.name} · Vunu</title>
+</svelte:head>
 
 <Page title={group.name} back={{ href: resolve("/"), label: "Home" }}>
   <!-- Nothing to start: the deck is always there, and everyone in the
@@ -47,9 +49,9 @@
       <NavRow
         href={resolve("/groups/[groupId]/matches", groupId)}
         title="Matches"
-        description={data.matchCount === 0
-          ? "None yet"
-          : "Nobody here has seen these"}
+        description={
+          data.matchCount === 0 ? "None yet" : "Nobody here has seen these"
+        }
         count={data.matchCount}
       />
       <NavRow
@@ -70,9 +72,11 @@
       <NavRow
         href={resolve("/groups/[groupId]/settings", groupId)}
         title="Settings"
-        description={group.me.role === "owner"
-          ? "Names, leave or delete the group"
-          : "Your name here, leave the group"}
+        description={
+          group.me.role === "owner"
+            ? "Names, leave or delete the group"
+            : "Your name here, leave the group"
+        }
       />
     </ListGroup>
   </nav>

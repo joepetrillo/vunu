@@ -31,7 +31,7 @@
 <form
   method="POST"
   action="?/find"
-  use:enhance={() => {
+  {@attach enhance(() => {
     finding = true;
     return async ({ update }) => {
       try {
@@ -41,7 +41,7 @@
         finding = false;
       }
     };
-  }}
+  })}
 >
   <Field.Group>
     <Field.Field data-invalid={error !== undefined}>
