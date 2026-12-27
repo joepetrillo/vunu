@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { movieDetailsSchema } from "./schemas.ts";
+import { discoverPageSchema, movieDetailsSchema } from "./schemas.ts";
 
 const valid = {
   id: 27205,
@@ -49,6 +49,32 @@ describe("TMDB's validated catalog boundary", () => {
     expect(movieDetailsSchema.safeParse({ ...valid, ...change }).success).toBe(
       false
     );
+  });
+
+  it("keeps a discover page when one movie has missing fields", () => {
+    const page = (results: unknown[]) => ({
+      page: 1,
+      total_pages: 1,
+      total_results: results.length,
+      results,
+    });
+    const complete = {
+      id: 27205,
+      title: "Inception",
+      release_date: "2010-07-15",
+      vote_average: 8.4,
+      vote_count: 38000,
+    };
+    // The shape that stopped the sync on 2026-12-27.
+    const bare = { id: 5, title: "No date or votes" };
+    expect(discoverPageSchema.parse(page([complete, bare])).results).toEqual([
+      complete,
+      { id: 5 },
+    ]);
+    // Without an ID there's nothing to look up.
+    expect(
+      discoverPageSchema.safeParse(page([{ title: "No ID" }])).success
+    ).toBe(false);
   });
 
   it("validates dates and release types before the SQL mapping/sort", () => {

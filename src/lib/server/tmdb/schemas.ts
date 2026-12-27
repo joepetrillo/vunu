@@ -24,11 +24,16 @@ const movieFields = {
 
 // One page of /discover/movie. Each result carries the vote count and rating,
 // so a pass over every page refreshes votes without per-movie requests.
+// TMDB sometimes lists a movie without some of those fields. Such a result is
+// reduced to its ID, so one bad movie doesn't reject the whole page; the sync
+// gets the rest from the movie's details.
 export const discoverPageSchema = z.object({
   page: z.int32().min(1).max(500),
   total_pages: z.int32().nonnegative(),
   total_results: z.int32().nonnegative(),
-  results: z.array(z.object(movieFields)),
+  results: z.array(
+    z.union([z.object(movieFields), z.object({ id: movieFields.id })])
+  ),
 });
 
 const releaseDateSchema = z.object({
@@ -63,6 +68,11 @@ export const movieDetailsSchema = z.object({
 
 export type TmdbGenre = z.infer<typeof genreSchema>;
 export type TmdbMovieDetails = z.infer<typeof movieDetailsSchema>;
-export type TmdbDiscoveredMovie = z.infer<
+export type TmdbDiscoverResult = z.infer<
   typeof discoverPageSchema
 >["results"][number];
+/** A discover result that came with every field. */
+export type TmdbDiscoveredMovie = Extract<
+  TmdbDiscoverResult,
+  { title: string }
+>;

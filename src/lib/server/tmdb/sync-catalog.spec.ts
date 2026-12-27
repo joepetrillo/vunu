@@ -8,7 +8,7 @@ import { movies } from "#lib/server/db/schema.ts";
 import { testDatabaseUrl } from "#lib/server/testing/environment.ts";
 
 import type { DiscoverQuery, TmdbClient } from "./client.ts";
-import type { TmdbDiscoveredMovie, TmdbMovieDetails } from "./schemas.ts";
+import type { TmdbDiscoverResult, TmdbMovieDetails } from "./schemas.ts";
 import {
   CATALOG_MIN_VOTES,
   REFRESH_SHARE,
@@ -57,19 +57,22 @@ interface FakeMovie {
 
 /**
  * An in-memory TMDB. `pageSize` makes the 500-page limit reachable with a
- * few hundred movies; `detailsFail` decides which detail requests throw.
+ * few hundred movies; `incomplete` movies are discovered as a bare ID;
+ * `detailsFail` decides which detail requests throw.
  */
 function fakeTmdb(
   catalog: FakeMovie[],
   options: {
     pageSize?: number;
     gone?: Set<number>;
+    incomplete?: Set<number>;
     detailsFail?: (id: number) => boolean;
   } = {}
 ) {
   const {
     pageSize = 20,
     gone = new Set(),
+    incomplete = new Set(),
     detailsFail = () => false,
   } = options;
   const calls = { discover: [] as DiscoverQuery[], details: [] as number[] };
@@ -86,10 +89,9 @@ function fakeTmdb(
         )
         .sort((a, b) => a.title.localeCompare(b.title));
       const start = (query.page - 1) * pageSize;
-      const results: TmdbDiscoveredMovie[] = matching.slice(
-        start,
-        start + pageSize
-      );
+      const results: TmdbDiscoverResult[] = matching
+        .slice(start, start + pageSize)
+        .map((movie) => (incomplete.has(movie.id) ? { id: movie.id } : movie));
       return Promise.resolve({
         page: query.page,
         total_pages: Math.ceil(matching.length / pageSize),
@@ -283,7 +285,37 @@ describe("catalog sync", () => {
   it("refuses to call an empty discovery a success", async () => {
     await expect(
       syncCatalog({ db, tmdb: fakeTmdb([]).tmdb, now })
-    ).rejects.toThrow("TMDB discovered no movies; catalog unchanged.");
+    ).rejects.toThrow("TMDB discovered no usable movies; catalog unchanged.");
+  });
+
+  it("gets a movie discovered with missing fields from its details", async () => {
+    const catalog = makeCatalog(10);
+    // Known since the last run, and detailed too recently to be due again.
+    await syncCatalog({ db, tmdb: fakeTmdb(catalog.slice(0, 5)).tmdb, now });
+    catalog[1] = { ...fakeMovie(2), vote_count: 5000 };
+
+    // Movie 2 is known, movie 8 is new.
+    const { tmdb, calls } = fakeTmdb(catalog, { incomplete: new Set([2, 8]) });
+    const report = await syncCatalog({ db, tmdb, now });
+
+    expect(report).toMatchObject({ detailed: 6, failed: 0 });
+    expect(calls.details.toSorted((a, b) => a - b)).toEqual([
+      2, 6, 7, 8, 9, 10,
+    ]);
+    const known = await db.query.movies.findFirst({ where: { id: 2 } });
+    expect(known?.voteCount).toBe(5000);
+    const added = await db.query.movies.findFirst({ where: { id: 8 } });
+    expect(added).toMatchObject({ title: "Movie 0008", detailsSyncedAt: now });
+  });
+
+  it("fails if every discovered movie has missing fields", async () => {
+    const { tmdb } = fakeTmdb(makeCatalog(3), {
+      incomplete: new Set([1, 2, 3]),
+    });
+    await expect(syncCatalog({ db, tmdb, now })).rejects.toThrow(
+      "TMDB discovered no usable movies; catalog unchanged."
+    );
+    expect(await db.$count(movies)).toBe(0);
   });
 
   it("lets only one sync run at a time per database", async () => {

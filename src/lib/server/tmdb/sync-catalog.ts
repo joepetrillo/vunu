@@ -6,7 +6,11 @@ import { movies } from "#lib/server/db/schema.ts";
 
 import type { DiscoverQuery, TmdbClient } from "./client.ts";
 import { saveCatalog, saveDiscovered } from "./save-catalog.ts";
-import type { TmdbDiscoveredMovie, TmdbMovieDetails } from "./schemas.ts";
+import type {
+  TmdbDiscoveredMovie,
+  TmdbDiscoverResult,
+  TmdbMovieDetails,
+} from "./schemas.ts";
 
 // The catalog keeps every movie with at least this many TMDB votes. The deck
 // deals only those above VOTE_COUNT_FLOOR (group-deck.ts), so that floor can
@@ -51,8 +55,9 @@ export interface SyncReport {
  * Loads the full catalog the first time and keeps it fresh after that:
  * 1. Discover every movie with CATALOG_MIN_VOTES votes, saving new movies and
  *    every movie's current votes.
- * 2. Fetch details for movies that have none yet, plus the stalest
- *    1/REFRESH_SHARE of the catalog.
+ * 2. Fetch details for movies that have none yet, the stalest
+ *    1/REFRESH_SHARE of the catalog, and any movie discovery listed with
+ *    fields missing (details carry the same fields).
  * Progress is the data itself (`details_synced_at`), so a run that dies
  * part-way resumes where it stopped: the next run's to-do query returns
  * what's left.
@@ -73,11 +78,15 @@ export async function syncCatalog(options: {
   };
 
   // 1. Discovery.
-  const found = await discoverAll(tmdb, now, log);
-  // Without this check, an outage that returns empty pages would look like a
-  // successful run.
+  const { found, incomplete } = await discoverAll(tmdb, now, log);
+  if (incomplete.length > 0)
+    log(
+      `${String(incomplete.length)} listed with missing fields; using their details instead. First IDs: ${incomplete.slice(0, 10).join(", ")}.`
+    );
+  // Without this check, an outage that returns empty pages (or a field TMDB
+  // dropped from every result) would look like a successful run.
   if (found.length === 0)
-    throw new Error("TMDB discovered no movies; catalog unchanged.");
+    throw new Error("TMDB discovered no usable movies; catalog unchanged.");
   report.discovered = found.length;
   for (const batch of chunks(found, DISCOVER_BATCH)) {
     const { inserted } = await saveDiscovered(db, {
@@ -91,7 +100,8 @@ export async function syncCatalog(options: {
   );
 
   // 2. Details.
-  const due = await detailsDue(db, now);
+  // A Set, because an incomplete movie we already have can also be stale.
+  const due = [...new Set([...incomplete, ...(await detailsDue(db, now))])];
   log(`Fetching details for ${String(due.length)} movies.`);
   const { genres } = await tmdb.genres();
   for (const [index, batch] of chunks(due, DETAILS_BATCH).entries()) {
@@ -142,20 +152,29 @@ export async function syncCatalog(options: {
   return report;
 }
 
-/** Every movie TMDB lists with enough votes, each once. */
+/**
+ * Every movie TMDB lists with enough votes, each once: `found` in full, and
+ * `incomplete` as the IDs of those listed with fields missing.
+ */
 async function discoverAll(
   tmdb: Pick<TmdbClient, "discover">,
   now: Date,
   log: (line: string) => void
-): Promise<TmdbDiscoveredMovie[]> {
+): Promise<{ found: TmdbDiscoveredMovie[]; incomplete: number[] }> {
   const lastDay = `${String(now.getUTCFullYear() + FUTURE_YEARS)}-12-31`;
   const ranges = await splitRanges(tmdb, FIRST_DAY, lastDay);
   log(`Discovery split into ${String(ranges.length)} date ranges.`);
 
   // A movie whose date changes mid-run can show up in two ranges.
   const byId = new Map<number, TmdbDiscoveredMovie>();
-  for (const range of ranges)
-    for (const movie of range.firstPage) byId.set(movie.id, movie);
+  const incomplete = new Set<number>();
+  function collect(results: TmdbDiscoverResult[]): void {
+    for (const result of results) {
+      if ("title" in result) byId.set(result.id, result);
+      else incomplete.add(result.id);
+    }
+  }
+  for (const range of ranges) collect(range.firstPage);
   const pages = ranges.flatMap((range) =>
     Array.from({ length: range.pages - 1 }, (_, i) => ({
       ...range.query,
@@ -164,15 +183,15 @@ async function discoverAll(
   );
   await mapWithConcurrency(pages, CONCURRENCY, async (query) => {
     const { results } = await tmdb.discover(query);
-    for (const movie of results) byId.set(movie.id, movie);
+    collect(results);
   });
-  return [...byId.values()];
+  return { found: [...byId.values()], incomplete: [...incomplete] };
 }
 
 interface Range {
   query: DiscoverQuery;
   pages: number;
-  firstPage: TmdbDiscoveredMovie[];
+  firstPage: TmdbDiscoverResult[];
 }
 
 /**
